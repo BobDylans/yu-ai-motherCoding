@@ -10,6 +10,7 @@ import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 /**
  * Spring MVC Json 配置
  */
+//这个注解是Spring的JSON配置组件，spring会自动识别并应用这个到全局JOSN处理中
 @JsonComponent
 public class JsonConfig {
 

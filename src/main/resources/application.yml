@@ -46,7 +46,7 @@ langchain4j:
   open-ai:
     chat-model:
       base-url: https://api.deepseek.com
-      api-key: <Your API Key>
+      api-key: sk-f2a12196a52f4da6ba795bc7009fb288
       model-name: deepseek-chat
 #      strict-json-schema: true
 #      response-format: json_object
@@ -56,7 +56,7 @@ langchain4j:
       max-retries: 3
     streaming-chat-model:
       base-url: https://api.deepseek.com
-      api-key: <Your API Key>
+      api-key: sk-f2a12196a52f4da6ba795bc7009fb288
       model-name: deepseek-chat
       max-tokens: 8192
       log-requests: true
@@ -64,7 +64,7 @@ langchain4j:
     # 推理 AI 模型配置（用于复杂的推理任务）
     reasoning-streaming-chat-model:
       base-url: https://api.deepseek.com
-      api-key: <Your API Key>
+      api-key: sk-f2a12196a52f4da6ba795bc7009fb288
       model-name: deepseek-reasoner
       max-tokens: 32768
       temperature: 0.1
@@ -72,26 +72,26 @@ langchain4j:
       log-responses: true
     # 智能路由 AI 模型配置（用于简单的分类任务）
     routing-chat-model:
-      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
-      api-key: <Your API Key>
-      model-name: qwen-turbo
+      base-url: https://api.deepseek.com
+      api-key: sk-f2a12196a52f4da6ba795bc7009fb288
+      model-name: deepseek-chat
       max-tokens: 100
       log-requests: true
       log-responses: true
 # 添加 COS 对象存储配置（需要从腾讯云获取）
 cos:
   client:
-    host: your-custom-domain.com
-    secretId: your-secret-id
-    secretKey: your-secret-key
-    region: ap-shanghai
-    bucket: your-bucket-name
+    host: https://test-1319189235.cos.ap-guangzhou.myqcloud.com
+    secretId: AKIDqY5ShlcFAuSoxviIixynW4Rdd7OYXJtH
+    secretKey: FI9nDPOB1ebP0NXSBh05wbAanmY2JMDq
+    region: ap-guangzhou
+    bucket: test-1319189235
 # Pexels 图片搜索配置
 pexels:
-  api-key: <Your API Key>
+  api-key: IeT1ozuP4gmZlmq4WjecwlQEGfVlJ7LHEoznhigG7PyjEUDQbGsXxI90
 # 阿里云 DashScope 配置
 dashscope:
-  api-key: <Your API Key>
+  api-key: sk-f1aff446158c42758a31365de36a2c15
   image-model: wan2.2-t2i-flash
 # 监控
 management:

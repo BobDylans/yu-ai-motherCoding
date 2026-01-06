@@ -17,6 +17,7 @@ import java.util.List;
 @Data
 public class ReasoningStreamingChatModelConfig {
 
+    // 这个监听器实现了langchain4J中的AiModelMonitorListener接口，可以来监听AI模型的调用
     @Resource
     private AiModelMonitorListener aiModelMonitorListener;
 

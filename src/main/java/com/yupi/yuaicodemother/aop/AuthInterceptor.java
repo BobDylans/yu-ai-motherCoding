@@ -16,6 +16,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+// 这两个注解使其成为Spring的切面
 @Aspect
 @Component
 public class AuthInterceptor {
@@ -31,13 +32,16 @@ public class AuthInterceptor {
      * @return
      * @throws Throwable
      */
+    // 使用这个注解，可以拦截所有标注了AuthCheck 主机的
     @Around("@annotation(authCheck)")
     public Object doInterceptor(ProceedingJoinPoint joinPoint, AuthCheck authCheck) throws Throwable {
+        // 从注解中获取
         String mustRole = authCheck.mustRole();
         RequestAttributes requestAttributes = RequestContextHolder.currentRequestAttributes();
         HttpServletRequest request = ((ServletRequestAttributes) requestAttributes).getRequest();
         // 获取当前登录用户
         User loginUser = userService.getLoginUser(request);
+        // 获取到用户的实际权限
         UserRoleEnum mustRoleEnum = UserRoleEnum.getEnumByValue(mustRole);
         // 不需要权限，直接放行
         if (mustRoleEnum == null) {

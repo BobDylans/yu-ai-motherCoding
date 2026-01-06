@@ -29,7 +29,7 @@ import java.time.Duration;
 @Configuration
 @Slf4j
 public class AiCodeGeneratorServiceFactory {
-
+    //这个是由langchain4J自动创建的，根据yml配置文件中的langchain4j.open-ai.chat-model创建的
     @Resource(name = "openAiChatModel")
     private ChatModel chatModel;
 
@@ -121,11 +121,13 @@ public class AiCodeGeneratorServiceFactory {
             // HTML 和 多文件生成，使用流式对话模型
             case HTML, MULTI_FILE -> {
                 // 使用多例模式的 StreamingChatModel 解决并发问题
+                // 使用流式输出时会在这里将之前显示创建的Bean加入到这里
                 StreamingChatModel openAiStreamingChatModel = SpringContextUtil.getBean("streamingChatModelPrototype", StreamingChatModel.class);
                 yield AiServices.builder(AiCodeGeneratorService.class)
                         .chatModel(chatModel)
                         .streamingChatModel(openAiStreamingChatModel)
                         .chatMemory(chatMemory)
+                        // 这里可以选择添加护轨，保证用户对话的正确性
                         .inputGuardrails(new PromptSafetyInputGuardrail()) // 添加输入护轨
 //                        .outputGuardrails(new RetryOutputGuardrail()) // 添加输出护轨，为了流式输出，这里不使用
                         .build();

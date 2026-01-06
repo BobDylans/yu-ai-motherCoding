@@ -51,12 +51,14 @@ public class ChatHistoryServiceImpl extends ServiceImpl<ChatHistoryMapper, ChatH
         ChatHistoryMessageTypeEnum messageTypeEnum = ChatHistoryMessageTypeEnum.getEnumByValue(messageType);
         ThrowUtils.throwIf(messageTypeEnum == null, ErrorCode.PARAMS_ERROR, "不支持的消息类型");
         // 插入数据库
+        // 通过builder模式创建一个ChatHistory对象，存储到数据库中
         ChatHistory chatHistory = ChatHistory.builder()
                 .appId(appId)
                 .message(message)
                 .messageType(messageType)
                 .userId(userId)
                 .build();
+        // MyBatis-Flex中的存储方法（类似于MybatisPlus）
         return this.save(chatHistory);
     }
 
@@ -68,6 +70,7 @@ public class ChatHistoryServiceImpl extends ServiceImpl<ChatHistoryMapper, ChatH
         return this.remove(queryWrapper);
     }
 
+    //分页查询对话历史
     @Override
     public Page<ChatHistory> listAppChatHistoryByPage(Long appId, int pageSize,
                                                       LocalDateTime lastCreateTime,
@@ -90,6 +93,8 @@ public class ChatHistoryServiceImpl extends ServiceImpl<ChatHistoryMapper, ChatH
         return this.page(Page.of(1, pageSize), queryWrapper);
     }
 
+    //将数据库中的对话历史记录加载到内存中
+    // 也就是ChatHistory本身不属于LangChain4J中定义的组件，这个方法作为纽带将二者结合起来
     @Override
     public int loadChatHistoryToMemory(Long appId, MessageWindowChatMemory chatMemory, int maxCount) {
         try {
@@ -107,7 +112,9 @@ public class ChatHistoryServiceImpl extends ServiceImpl<ChatHistoryMapper, ChatH
             int loadedCount = 0;
             // 先清理历史缓存，防止重复加载
             chatMemory.clear();
+            // 将数据库查询到的数据循环遍历，添加到chatMemory中
             for (ChatHistory history : historyList) {
+                //根据类型不同添加到不同的位置
                 if (ChatHistoryMessageTypeEnum.USER.getValue().equals(history.getMessageType())) {
                     chatMemory.add(UserMessage.from(history.getMessage()));
                 } else if (ChatHistoryMessageTypeEnum.AI.getValue().equals(history.getMessageType())) {

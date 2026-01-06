@@ -16,6 +16,7 @@ import java.util.List;
  * 流式对话模型配置
  */
 @Configuration
+//从配置文件中读取参数
 @ConfigurationProperties(prefix = "langchain4j.open-ai.streaming-chat-model")
 @Data
 public class StreamingChatModelConfig {
@@ -41,6 +42,7 @@ public class StreamingChatModelConfig {
      * 流式模型
      */
     @Bean
+    // scope模式，解决并发问题
     @Scope("prototype")
     public StreamingChatModel streamingChatModelPrototype() {
         return OpenAiStreamingChatModel.builder()
@@ -51,6 +53,7 @@ public class StreamingChatModelConfig {
                 .temperature(temperature)
                 .logRequests(logRequests)
                 .logResponses(logResponses)
+                //添加监听器用于监控AI模型的调用
                 .listeners(List.of(aiModelMonitorListener))
                 .build();
     }

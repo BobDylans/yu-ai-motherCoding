@@ -28,6 +28,13 @@ import java.io.File;
 /**
  * AI 代码生成门面类，组合代码生成和保存功能
  */
+
+/**
+ * 这里不负责具体的实现，而是将不同的组件进行组合，对外展示一
+ *
+ *
+ *
+ */
 @Service
 @Slf4j
 public class AiCodeGeneratorFacade {
