@@ -10,6 +10,7 @@ import reactor.core.publisher.Flux;
 
 public interface AiCodeGeneratorService {
 
+    //方法对应的系统提示词是在这里进行绑定的。
     /**
      * 生成 HTML 代码
      *

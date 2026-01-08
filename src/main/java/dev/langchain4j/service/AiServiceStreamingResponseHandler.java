@@ -94,7 +94,7 @@ class AiServiceStreamingResponseHandler implements StreamingChatResponseHandler 
         this.toolExecutors = copy(toolExecutors);
         this.hasOutputGuardrails = context.guardrailService().hasOutputGuardrails(methodKey);
     }
-
+    // 每一次有token到达时会使用这个
     @Override
     public void onPartialResponse(String partialResponse) {
         // If we're using output guardrails, then buffer the partial response until the guardrails have completed
@@ -105,26 +105,33 @@ class AiServiceStreamingResponseHandler implements StreamingChatResponseHandler 
         }
     }
 
+
     @Override
     public void onPartialToolExecutionRequest(int index, ToolExecutionRequest partialToolExecutionRequest) {
         // If we're using output guardrails, then buffer the partial response until the guardrails have completed
-        partialToolExecutionRequestHandler.accept(index, partialToolExecutionRequest);
+        if (partialToolExecutionRequestHandler != null) {
+            partialToolExecutionRequestHandler.accept(index, partialToolExecutionRequest);
+        }
     }
 
+    // 这个是ReAct的核心
     @Override
     public void onCompleteResponse(ChatResponse completeResponse) {
         AiMessage aiMessage = completeResponse.aiMessage();
+        // 将AI的回复添加到记忆中
         addToMemory(aiMessage);
-
+        //如果有工具调用
         if (aiMessage.hasToolExecutionRequests()) {
+            // 遍历检索每一次工具调用请求
             for (ToolExecutionRequest toolExecutionRequest : aiMessage.toolExecutionRequests()) {
                 String toolName = toolExecutionRequest.name();
                 ToolExecutor toolExecutor = toolExecutors.get(toolName);
                 String toolExecutionResult = toolExecutor.execute(toolExecutionRequest, memoryId);
+                // 执行调用
                 ToolExecutionResultMessage toolExecutionResultMessage =
                         ToolExecutionResultMessage.from(toolExecutionRequest, toolExecutionResult);
                 addToMemory(toolExecutionResultMessage);
-
+                // 执行工具回调
                 if (toolExecutionHandler != null) {
                     ToolExecution toolExecution = ToolExecution.builder()
                             .request(toolExecutionRequest)
@@ -133,12 +140,12 @@ class AiServiceStreamingResponseHandler implements StreamingChatResponseHandler 
                     toolExecutionHandler.accept(toolExecution);
                 }
             }
-
+            // 构建新的请求
             ChatRequest chatRequest = ChatRequest.builder()
                     .messages(messagesToSend(memoryId))
                     .toolSpecifications(toolSpecifications)
                     .build();
-
+            // 递归调用，重新创建一个handler
             var handler = new AiServiceStreamingResponseHandler(
                     chatExecutor,
                     context,
@@ -155,9 +162,10 @@ class AiServiceStreamingResponseHandler implements StreamingChatResponseHandler 
                     toolExecutors,
                     commonGuardrailParams,
                     methodKey);
-
+            // 使用这个新创建的handler继续执行chatRequest
             context.streamingChatModel.chat(chatRequest, handler);
         } else {
+            // 否则就说明没有工具调用请求
             if (completeResponseHandler != null) {
                 ChatResponse finalChatResponse = ChatResponse.builder()
                         .aiMessage(aiMessage)

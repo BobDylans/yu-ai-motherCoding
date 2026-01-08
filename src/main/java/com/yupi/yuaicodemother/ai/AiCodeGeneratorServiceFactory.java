@@ -87,6 +87,7 @@ public class AiCodeGeneratorServiceFactory {
      * @param codeGenType 生成类型
      * @return
      */
+    // 这里的工厂里只是决定要使用哪一个模型而决定使用而何种提示词
     private AiCodeGeneratorService createAiCodeGeneratorService(long appId, CodeGenTypeEnum codeGenType) {
         log.info("为 appId: {} 创建新的 AI 服务实例", appId);
         // 根据 appId 构建独立的对话记忆
@@ -99,13 +100,14 @@ public class AiCodeGeneratorServiceFactory {
         // 从数据库中加载对话历史到记忆中
         chatHistoryService.loadChatHistoryToMemory(appId, chatMemory, 20);
         return switch (codeGenType) {
-            // Vue 项目生成，使用工具调用和推理模型
+            // Vue 项目生成，使用工具调用和流式模型
             case VUE_PROJECT -> {
                 // 使用多例模式的 StreamingChatModel 解决并发问题
-                StreamingChatModel reasoningStreamingChatModel = SpringContextUtil.getBean("reasoningStreamingChatModelPrototype", StreamingChatModel.class);
+                // 注意：使用普通流式模型而非推理模型，因为 DeepSeek 推理模型在工具调用时需要 reasoning_content 字段
+                StreamingChatModel openAiStreamingChatModel = SpringContextUtil.getBean("streamingChatModelPrototype", StreamingChatModel.class);
                 yield AiServices.builder(AiCodeGeneratorService.class)
                         .chatModel(chatModel)
-                        .streamingChatModel(reasoningStreamingChatModel)
+                        .streamingChatModel(openAiStreamingChatModel)
                         .chatMemoryProvider(memoryId -> chatMemory)
                         .tools(toolManager.getAllTools())
                         // 处理工具调用幻觉问题

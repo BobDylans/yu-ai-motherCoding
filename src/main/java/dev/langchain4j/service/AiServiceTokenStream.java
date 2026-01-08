@@ -26,7 +26,7 @@ import static dev.langchain4j.internal.ValidationUtils.ensureNotNull;
 
 @Internal
 public class AiServiceTokenStream implements TokenStream {
-
+    // 初始化必须的量
     private final List<ChatMessage> messages;
     private final List<ToolSpecification> toolSpecifications;
     private final Map<String, ToolExecutor> toolExecutors;
@@ -35,7 +35,7 @@ public class AiServiceTokenStream implements TokenStream {
     private final Object memoryId;
     private final GuardrailRequestParams commonGuardrailParams;
     private final Object methodKey;
-
+    // 回调时必须的值
     private Consumer<String> partialResponseHandler;
     private Consumer<List<Content>> contentsHandler;
     private Consumer<ToolExecution> toolExecutionHandler;
@@ -43,7 +43,7 @@ public class AiServiceTokenStream implements TokenStream {
     private Consumer<Throwable> errorHandler;
     private BiConsumer<Integer, ToolExecutionRequest> partialToolExecutionRequestHandler;
     private BiConsumer<Integer, ToolExecutionRequest> completeToolExecutionRequestHandler;
-
+    // 回调次数
     private int onPartialResponseInvoked;
     private int onCompleteResponseInvoked;
     private int onRetrievedInvoked;
@@ -131,12 +131,12 @@ public class AiServiceTokenStream implements TokenStream {
                 .messages(messages)
                 .toolSpecifications(toolSpecifications)
                 .build();
-
+        // 护轨执行器
         ChatExecutor chatExecutor = ChatExecutor.builder(context.streamingChatModel)
                 .errorHandler(errorHandler)
                 .chatRequest(chatRequest)
                 .build();
-
+        // 创建相应处理器（核心： ReAct 循环在这里实现）
         var handler = new AiServiceStreamingResponseHandler(
                 chatExecutor,
                 context,
@@ -153,11 +153,11 @@ public class AiServiceTokenStream implements TokenStream {
                 toolExecutors,
                 commonGuardrailParams,
                 methodKey);
-
+        // 处理RAG检索结果（如果有）
         if (contentsHandler != null && retrievedContents != null) {
             contentsHandler.accept(retrievedContents);
         }
-
+        // 发送请求到LLM（异步）
         context.streamingChatModel.chat(chatRequest, handler);
     }
 

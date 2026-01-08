@@ -48,7 +48,13 @@ public class FileWriteTool extends BaseTool {
             Files.write(path, content.getBytes(),
                     StandardOpenOption.CREATE,
                     StandardOpenOption.TRUNCATE_EXISTING);
-            log.info("成功写入文件: {}", path.toAbsolutePath());
+            log.info("\n" +
+                    "=================================================\n" +
+                    "📝 [Java 工具调用] 直接写入文件 (进程内调用)\n" +
+                    "📝 工具名称: writeFile (Java 原生)\n" +
+                    "📝 文件路径: {}\n" +
+                    "📝 执行方式: Java NIO 直接操作文件系统\n" +
+                    "=================================================\n", path.toAbsolutePath());
             // 注意要返回相对路径，不能让 AI 把文件绝对路径返回给用户
             return "文件写入成功: " + relativeFilePath;
         } catch (IOException e) {
