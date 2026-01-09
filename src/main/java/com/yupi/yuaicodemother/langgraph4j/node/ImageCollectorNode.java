@@ -25,8 +25,10 @@ import static org.bsc.langgraph4j.action.AsyncNodeAction.node_async;
 @Slf4j
 public class ImageCollectorNode {
 
+    // AsyncNodeAction 这个类是告诉框架该节点是可以异步执行的
     public static AsyncNodeAction<MessagesState<String>> create() {
         return node_async(state -> {
+            // 获取工作流的上下文
             WorkflowContext context = WorkflowContext.getContext(state);
             String originalPrompt = context.getOriginalPrompt();
             List<ImageResource> collectedImages = new ArrayList<>();
@@ -41,8 +43,10 @@ public class ImageCollectorNode {
                 List<CompletableFuture<List<ImageResource>>> futures = new ArrayList<>();
                 // 并发执行内容图片搜索
                 if (plan.getContentImageTasks() != null) {
+                    // 获取到图像搜索工具
                     ImageSearchTool imageSearchTool = SpringContextUtil.getBean(ImageSearchTool.class);
                     for (ImageCollectionPlan.ImageSearchTask task : plan.getContentImageTasks()) {
+                        // 立即返回一个 CompletableFuture 对象（不等待结果），并发执行图片检索的任务
                         futures.add(CompletableFuture.supplyAsync(() ->
                                 imageSearchTool.searchContentImages(task.query())));
                     }

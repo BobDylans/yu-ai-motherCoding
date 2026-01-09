@@ -21,6 +21,7 @@ import static org.bsc.langgraph4j.action.AsyncNodeAction.node_async;
 @Slf4j
 public class CodeGeneratorNode {
 
+    // AsyncNodeAction 这个类是告诉框架该节点是可以异步执行的
     public static AsyncNodeAction<MessagesState<String>> create() {
         return node_async(state -> {
             WorkflowContext context = WorkflowContext.getContext(state);

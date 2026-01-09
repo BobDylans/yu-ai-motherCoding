@@ -22,6 +22,7 @@ public class CodeQualityCheckServiceFactory {
      */
     @Bean
     public CodeQualityCheckService createCodeQualityCheckService() {
+        // 在创建AIService时,参数是接口类,会根据接口中定义的方法和注解上的系统提示词来生成对印的个方法
         return AiServices.builder(CodeQualityCheckService.class)
                 .chatModel(chatModel)
                 .build();

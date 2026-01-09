@@ -44,19 +44,22 @@ public class CodeGenWorkflow {
                     .addNode("code_quality_check", CodeQualityCheckNode.create())
                     .addNode("project_builder", ProjectBuilderNode.create())
 
-                    // 添加边
+                    // 添加边，普通边只负责连接两个对应位置的节点，只有条件边可以添加对应的函数以及节点的映射。
                     .addEdge(START, "image_collector")
                     .addEdge("image_collector", "prompt_enhancer")
                     .addEdge("prompt_enhancer", "router")
                     .addEdge("router", "code_generator")
                     .addEdge("code_generator", "code_quality_check")
                     // 新增质检条件边：根据质检结果决定下一步
+                    // 这个是条件边的来源节点code_quality_check，即这个节点结束后需要通过质检边来判断下一步的方向
                     .addConditionalEdges("code_quality_check",
+                            // 这个是条件边的动作，即执行判断函数获取判定结果
                             edge_async(this::routeAfterQualityCheck),
+                            // 将上一步的结果进行映射
                             Map.of(
-                                    "build", "project_builder",   // 质检通过且需要构建
-                                    "skip_build", END,            // 质检通过但跳过构建
-                                    "fail", "code_generator"      // 质检失败，重新生成
+                                    "build", "project_builder",   // 质检通过且需要构建，跳转到project_builder
+                                    "skip_build", END,            // 质检通过但跳过构建 直接结束
+                                    "fail", "code_generator"      // 质检失败，重新生成，跳转到code_generator
                             ))
                     .addEdge("project_builder", END)
 

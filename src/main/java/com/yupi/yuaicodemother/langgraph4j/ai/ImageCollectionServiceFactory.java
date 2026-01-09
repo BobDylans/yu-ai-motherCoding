@@ -36,6 +36,7 @@ public class ImageCollectionServiceFactory {
     /**
      * 创建图片收集 AI 服务
      */
+    // 将注册好的tools注入，然后创建一个Service（相当于在这里将tools和AIService进行一个组合）
     @Bean
     public ImageCollectionService createImageCollectionService() {
         return AiServices.builder(ImageCollectionService.class)

@@ -30,16 +30,44 @@ import static dev.langchain4j.spi.ServiceHelper.loadFactories;
 import static java.time.Duration.ofSeconds;
 
 /**
- * Represents an OpenAI language model with a chat completion interface, such as gpt-4o-mini and o3.
- * The model's response is streamed token by token and should be handled with {@link StreamingResponseHandler}.
- * You can find description of parameters <a href="https://platform.openai.com/docs/api-reference/chat/create">here</a>.
+ * {@link StreamingChatModel} 的OpenAI聊天完成API实现。
+ * 
+ * <p><b>支持的模型：</b> gpt-4o-mini、gpt-4o、o3和其他OpenAI聊天模型。
+ * 
+ * <p><b>流式行为：</b> 响应通过 {@link StreamingChatResponseHandler} 回调逐个令牌流式处理。
+ * 这允许实时显示模型生成时的输出。
+ * 
+ * <p><b>功能特性：</b>
+ * <ul>
+ *   <li>带实时回调的令牌流式</li>
+ *   <li>工具/函数调用支持，支持流式工具参数</li>
+ *   <li>流式过程中的令牌使用跟踪</li>
+ *   <li>输入/输出验证的护栏集成</li>
+ *   <li>可配置参数（temperature、top_p、max_tokens等）</li>
+ *   <li>用于监控请求/响应的聊天模型监听器支持</li>
+ * </ul>
+ * 
+ * <p><b>API文档：</b> 参数描述请参见 <a href="https://platform.openai.com/docs/api-reference/chat/create">
+ * OpenAI聊天完成API</a>。
+ * 
+ * @see StreamingChatModel
+ * @see StreamingChatResponseHandler
  */
 public class OpenAiStreamingChatModel implements StreamingChatModel {
 
+    /** 用于与OpenAI API通信的HTTP客户端 */
     private final OpenAiClient client;
+    
+    /** 与每个请求参数合并的默认请求参数 */
     private final OpenAiChatRequestParameters defaultRequestParameters;
+    
+    /** 是否强制执行严格的JSON模式验证 */
     private final Boolean strictJsonSchema;
+    
+    /** 是否强制执行严格的工具/函数调用 */
     private final Boolean strictTools;
+    
+    /** 用于监控请求和响应的监听器 */
     private final List<ChatModelListener> listeners;
 
     public OpenAiStreamingChatModel(OpenAiStreamingChatModelBuilder builder) {

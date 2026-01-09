@@ -87,7 +87,6 @@ public class CodeGenSubgraphWorkflow {
             StateGraph<MessagesState<String>> illustrationSubgraph = createIllustrationSubgraph();
             StateGraph<MessagesState<String>> diagramSubgraph = createDiagramSubgraph();
             StateGraph<MessagesState<String>> logoSubgraph = createLogoSubgraph();
-
             return new MessagesStateGraph<String>()
                     // 添加常规节点
                     .addNode("image_plan", ImagePlanNode.create())
